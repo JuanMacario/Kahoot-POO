@@ -188,7 +188,7 @@ const preguntaFive = new Pregunta('¿Cuál es mi profesion?', ['10', '20', '30',
 const preguntaVisual = document.querySelector('#texto-pregunta')
 const respuestaVisual = document.querySelector('#opciones-respuesta')
 const feedbackRespuesta = document.querySelector('#feedback-respuesta')
-
+const btnSiguiente = document.querySelector('#btn-siguiente')
 
 const arregloPreguntas = [preguntaOne, preguntaTwo, preguntaTree, preguntaFour, preguntaFive]
 
@@ -214,21 +214,22 @@ btnIniciar.addEventListener('submit', (event) => {
 
     respuestaVisual.addEventListener('click', (event) => {
         if (event.target.classList.contains('btn')) {
-            console.log(event.target.textContent)
-            event.target.classList.add('active')
-            let esCorrecta = quizOne.preguntaActual.validarRespueta(event.target.textContent)
-            feedbackRespuesta.textContent = `Su respuesta es ${esCorrecta ? 'correcta' : 'incorrecta'}`
-            if (!esCorrecta) {
-                feedbackRespuesta.classList.remove('alert-success')
-                feedbackRespuesta.classList.add('alert-danger')
-            }
-            feedbackRespuesta.classList.remove('d-none')
+            if (event.target.disabled != undefined) {
+                event.target.classList.add('active')
+                let esCorrecta = quizOne.preguntaActual.validarRespueta(event.target.textContent)
+                feedbackRespuesta.textContent = `Su respuesta es ${esCorrecta ? 'correcta' : 'incorrecta'}`
+                if (!esCorrecta) {
+                    feedbackRespuesta.classList.remove('alert-success')
+                    feedbackRespuesta.classList.add('alert-danger')
+                }
+                feedbackRespuesta.classList.remove('d-none')
+                let hijos = respuestaVisual.childNodes
+                hijos.forEach(btn => btn.disabled = true)
 
-            quizOne.responder(event.target.textContent)
+                quizOne.responder(event.target.textContent)
+                btnSiguiente.disabled = false
+            }
         }
     })
-
-    console.log(playerOne)
-    console.log(quizOne)
 })
 
