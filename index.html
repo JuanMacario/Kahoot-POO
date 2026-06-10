@@ -49,12 +49,16 @@
                                 <span class="badge text-bg-success fs-6" id="estado-puntaje">Puntaje: 0</span>
                                 <span class="badge text-bg-dark fs-6" id="estado-correctas">Correctas: 0</span>
                             </div>
+
+                        </div>
+
+                        <div class="row mb-4">
                             <div class="text-md-end">
                                 <p class="mb-1 fw-semibold" id="estado-pregunta">Pregunta 1 de 10</p>
                                 <div class="progress" role="progressbar" aria-label="Progreso del quiz"
                                     aria-valuemin="0" aria-valuemax="100" style="height: 10px; min-width: 170px;">
                                     <div id="barra-progreso" class="progress-bar progress-bar-striped"
-                                        style="width: 10%;"></div>
+                                        style="width: 40%;"></div>
                                 </div>
                             </div>
                         </div>
@@ -72,6 +76,9 @@
                         <div class="d-grid d-md-flex justify-content-md-end">
                             <button id="btn-siguiente" type="button" class="btn btn-secondary btn-lg px-4" disabled>
                                 Siguiente
+                            </button>
+                            <button id="btn-finalizado" type="button" class="btn btn-primary btn-lg px-4 d-none" disabled>
+                                Finalizar
                             </button>
                         </div>
                     </div>

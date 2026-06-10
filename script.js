@@ -34,7 +34,7 @@ class Jugador {
     }
 
     sumarPuntos(puntos) {
-        this.puntaje = this.puntaje + puntos
+        this.#puntaje = this.#puntaje + puntos
     }
 
     aumentarCorrectas() {
@@ -162,6 +162,15 @@ class Quiz {
         this.preguntaActual = this.preguntas[this.#indice]
     }
 
+    estadoPregunta() {
+        return `Pregunta ${this.#indice + 1} de ${this.#preguntas.length}`
+    }
+
+    porcentaje() {
+        let porcentaje = 100 / this.preguntas.length
+        return (this.#indice + 1) * porcentaje
+    }
+
     finalizarQuiz() {
         if (this.#indice == this.preguntas.length - 1) {
             return 'Se a terminado el quiz, vera los resultados mas adelante'
@@ -189,28 +198,23 @@ const preguntaVisual = document.querySelector('#texto-pregunta')
 const respuestaVisual = document.querySelector('#opciones-respuesta')
 const feedbackRespuesta = document.querySelector('#feedback-respuesta')
 const btnSiguiente = document.querySelector('#btn-siguiente')
+const btnFinalizar = document.querySelector('#btn-finalizado')
 
 const arregloPreguntas = [preguntaOne, preguntaTwo, preguntaTree, preguntaFour, preguntaFive]
+let quizOne;
+
+const estadoPregunta = document.querySelector('#estado-pregunta')
+const barraProgreso = document.querySelector('#barra-progreso')
 
 btnIniciar.addEventListener('submit', (event) => {
     event.preventDefault()
     let playerOne = new Jugador(event.target['nombre-jugador'].value)
-    const quizOne = new Quiz(arregloPreguntas, playerOne)
+    quizOne = new Quiz(arregloPreguntas, playerOne)
     quizOne.iniciar()
-    preguntaVisual.textContent = quizOne.preguntaActual.texto
     pantallaUno.classList.add('d-none')
     pantallaDos.classList.remove('d-none')
-    estadoJugador.textContent = `Jugador: ${playerOne.nombre}`
-    estadoPuntaje.textContent = `Puntaje: ${playerOne.puntaje}`
-    estadoCorrectas.textContent = `Correctas: ${playerOne.correctas}`
 
-    quizOne.preguntaActual.opciones.forEach(opcion => {
-        let btnRespuesta = document.createElement('button')
-        btnRespuesta.className = "btn btn-outline-primary text-start py-3"
-        btnRespuesta.textContent = opcion
-        respuestaVisual.append(btnRespuesta)
-
-    });
+    renderizar(playerOne)
 
     respuestaVisual.addEventListener('click', (event) => {
         if (event.target.classList.contains('btn')) {
@@ -223,13 +227,57 @@ btnIniciar.addEventListener('submit', (event) => {
                     feedbackRespuesta.classList.add('alert-danger')
                 }
                 feedbackRespuesta.classList.remove('d-none')
-                let hijos = respuestaVisual.childNodes
-                hijos.forEach(btn => btn.disabled = true)
+                let botonesRespuestas = respuestaVisual.childNodes
+                botonesRespuestas.forEach(btn => btn.disabled = true)
 
                 quizOne.responder(event.target.textContent)
+                btnSiguiente.classList.remove('btn-secondary')
+                btnSiguiente.classList.add('btn-primary')
                 btnSiguiente.disabled = false
+
+                if (!btnFinalizar.classList.contains('d-none')) {
+                    btnFinalizar.disabled = false
+                }
             }
         }
     })
+})
+
+function renderizar(playerOne) {
+    estadoPregunta.textContent = quizOne.estadoPregunta()
+    barraProgreso.style = `width: ${quizOne.porcentaje()}%`
+
+    feedbackRespuesta.classList.add('d-none')
+    feedbackRespuesta.classList.add('alert-success')
+    feedbackRespuesta.classList.remove('alert-danger')
+    btnSiguiente.disabled = true
+    btnSiguiente.classList.add('btn-secondary')
+    btnSiguiente.classList.remove('btn-primary')
+
+    estadoJugador.textContent = `Jugador: ${playerOne.nombre}`
+    estadoPuntaje.textContent = `Puntaje: ${playerOne.puntaje}`
+    estadoCorrectas.textContent = `Correctas: ${playerOne.correctas}`
+    preguntaVisual.textContent = quizOne.preguntaActual.texto
+    respuestaVisual.innerHTML = ''
+
+    quizOne.preguntaActual.opciones.forEach(opcion => {
+        let btnRespuesta = document.createElement('button')
+        btnRespuesta.className = "btn btn-outline-primary text-start py-3"
+        btnRespuesta.textContent = opcion
+        respuestaVisual.append(btnRespuesta)
+
+    });
+
+    if (quizOne.porcentaje() == 100) {
+        btnFinalizar.classList.remove('d-none')
+        btnSiguiente.classList.add('d-none')
+    }
+
+}
+
+btnSiguiente.addEventListener('click', (event) => {
+    quizOne.siguientePregunta();
+    renderizar(quizOne.jugador)
+
 })
 
