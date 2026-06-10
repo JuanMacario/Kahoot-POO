@@ -74,7 +74,7 @@ class Pregunta {
     }
 
     set opciones(value) {
-        if (typeof value == 'Array') {
+        if (Array.isArray(value)) {
             this.#opciones = value
         } else {
             throw new Error('No se aceptan valores diferentes de un arreglo')
@@ -109,9 +109,8 @@ class Quiz {
     #indice;
 
     constructor(preguntas, jugador) {
-        this.#preguntas = preguntas
-        this.#preguntaActual = this.preguntas[this.#indice]
-        this.#jugador = jugador
+        this.preguntas = preguntas
+        this.jugador = jugador
         this.#indice = 0
     }
 
@@ -119,24 +118,24 @@ class Quiz {
         return this.#preguntas
     }
 
-    // get preguntaActual() {
-    //     return this.#preguntaActual
-    // }
+    get preguntaActual() {
+        return this.#preguntaActual
+    }
 
     get jugador() {
         return this.#jugador
     }
 
     set preguntas(value) {
-        this.preguntas = value
+        this.#preguntas = value
     }
 
     set preguntaActual(value) {
-        this.preguntaActual = value
+        this.#preguntaActual = value
     }
 
     set jugador(value) {
-        this.jugador = value
+        this.#jugador = value
     }
 
     iniciar() {
@@ -154,6 +153,7 @@ class Quiz {
         if (validacion) {
             this.jugador.aumentarCorrectas()
             this.jugador.sumarPuntos(this.preguntaActual.puntos)
+            console.log('si')
         }
     }
 
@@ -176,13 +176,59 @@ let pantallaUno = document.querySelector('#pantalla-inicio')
 let pantallaDos = document.querySelector('#pantalla-quiz')
 
 let estadoJugador = document.querySelector('#estado-jugador')
+let estadoPuntaje = document.querySelector('#estado-puntaje')
+let estadoCorrectas = document.querySelector('#estado-correctas')
+
+const preguntaOne = new Pregunta('¿Cuál es mi edad?', ['10', '20', '30', '50'], '30', 10)
+const preguntaTwo = new Pregunta('¿Cuál es mi comida favorita?', ['10', '20', '30', '50'], '50', 10)
+const preguntaTree = new Pregunta('¿Cuál es mi sueño?', ['10', '20', '30', '50'], '10', 10)
+const preguntaFour = new Pregunta('¿Cuál es mi mercado?', ['10', '20', '30', '50'], '30', 10)
+const preguntaFive = new Pregunta('¿Cuál es mi profesion?', ['10', '20', '30', '50'], '20', 10)
+
+const preguntaVisual = document.querySelector('#texto-pregunta')
+const respuestaVisual = document.querySelector('#opciones-respuesta')
+const feedbackRespuesta = document.querySelector('#feedback-respuesta')
+
+
+const arregloPreguntas = [preguntaOne, preguntaTwo, preguntaTree, preguntaFour, preguntaFive]
 
 btnIniciar.addEventListener('submit', (event) => {
     event.preventDefault()
     let playerOne = new Jugador(event.target['nombre-jugador'].value)
+    const quizOne = new Quiz(arregloPreguntas, playerOne)
+    quizOne.iniciar()
+    preguntaVisual.textContent = quizOne.preguntaActual.texto
     pantallaUno.classList.add('d-none')
     pantallaDos.classList.remove('d-none')
     estadoJugador.textContent = `Jugador: ${playerOne.nombre}`
+    estadoPuntaje.textContent = `Puntaje: ${playerOne.puntaje}`
+    estadoCorrectas.textContent = `Correctas: ${playerOne.correctas}`
+
+    quizOne.preguntaActual.opciones.forEach(opcion => {
+        let btnRespuesta = document.createElement('button')
+        btnRespuesta.className = "btn btn-outline-primary text-start py-3"
+        btnRespuesta.textContent = opcion
+        respuestaVisual.append(btnRespuesta)
+
+    });
+
+    respuestaVisual.addEventListener('click', (event) => {
+        if (event.target.classList.contains('btn')) {
+            console.log(event.target.textContent)
+            event.target.classList.add('active')
+            let esCorrecta = quizOne.preguntaActual.validarRespueta(event.target.textContent)
+            feedbackRespuesta.textContent = `Su respuesta es ${esCorrecta ? 'correcta' : 'incorrecta'}`
+            if (!esCorrecta) {
+                feedbackRespuesta.classList.remove('alert-success')
+                feedbackRespuesta.classList.add('alert-danger')
+            }
+            feedbackRespuesta.classList.remove('d-none')
+
+            quizOne.responder(event.target.textContent)
+        }
+    })
+
     console.log(playerOne)
+    console.log(quizOne)
 })
 
