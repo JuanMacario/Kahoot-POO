@@ -184,6 +184,7 @@ let pantallaUno = document.querySelector('#pantalla-inicio')
 let pantallaDos = document.querySelector('#pantalla-quiz')
 let pantallaFinalizar = document.querySelector('#pantalla-final')
 let inputJugador = document.querySelector('#nombre-jugador')
+let botonReiniciar = document.querySelector('#btn-iniciar')
 
 let estadoJugador = document.querySelector('#estado-jugador')
 let estadoPuntaje = document.querySelector('#estado-puntaje')
@@ -280,6 +281,7 @@ function renderizar(playerOne) {
         btnSiguiente.classList.add('d-none')
     }
 
+    botonReiniciar.disabled = true
 }
 
 btnSiguiente.addEventListener('click', (event) => {
@@ -306,4 +308,12 @@ btnReiniciar.addEventListener('click', (event) => {
     pantallaFinalizar.classList.add('d-none')
     pantallaUno.classList.remove('d-none')
     inputJugador.value = ''
+})
+
+inputJugador.addEventListener('input', (event) => {
+    if (event.target.value.length > 3) {
+        botonReiniciar.disabled = false
+    } else {
+        botonReiniciar.disabled = true
+    }
 })
