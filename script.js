@@ -170,3 +170,19 @@ class Quiz {
         }
     }
 }
+
+let btnIniciar = document.querySelector('#formIniciar')
+let pantallaUno = document.querySelector('#pantalla-inicio')
+let pantallaDos = document.querySelector('#pantalla-quiz')
+
+let estadoJugador = document.querySelector('#estado-jugador')
+
+btnIniciar.addEventListener('submit', (event) => {
+    event.preventDefault()
+    let playerOne = new Jugador(event.target['nombre-jugador'].value)
+    pantallaUno.classList.add('d-none')
+    pantallaDos.classList.remove('d-none')
+    estadoJugador.textContent = `Jugador: ${playerOne.nombre}`
+    console.log(playerOne)
+})
+
