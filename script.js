@@ -33,6 +33,10 @@ class Jugador {
         this.#correctas = value
     }
 
+    get puntos() {
+        return this.#puntaje
+    }
+
     sumarPuntos(puntos) {
         this.#puntaje = this.#puntaje + puntos
     }
@@ -153,7 +157,6 @@ class Quiz {
         if (validacion) {
             this.jugador.aumentarCorrectas()
             this.jugador.sumarPuntos(this.preguntaActual.puntos)
-            console.log('si')
         }
     }
 
@@ -172,17 +175,15 @@ class Quiz {
     }
 
     finalizarQuiz() {
-        if (this.#indice == this.preguntas.length - 1) {
-            return 'Se a terminado el quiz, vera los resultados mas adelante'
-        } else {
-            return 'No a terminado las preguntas del Quiz'
-        }
+        return { nombre: this.jugador.nombre, puntaje: this.jugador.puntos, correctas: this.jugador.correctas }
     }
 }
 
 let btnIniciar = document.querySelector('#formIniciar')
 let pantallaUno = document.querySelector('#pantalla-inicio')
 let pantallaDos = document.querySelector('#pantalla-quiz')
+let pantallaFinalizar = document.querySelector('#pantalla-final')
+let inputJugador = document.querySelector('#nombre-jugador')
 
 let estadoJugador = document.querySelector('#estado-jugador')
 let estadoPuntaje = document.querySelector('#estado-puntaje')
@@ -199,6 +200,7 @@ const respuestaVisual = document.querySelector('#opciones-respuesta')
 const feedbackRespuesta = document.querySelector('#feedback-respuesta')
 const btnSiguiente = document.querySelector('#btn-siguiente')
 const btnFinalizar = document.querySelector('#btn-finalizado')
+const btnReiniciar = document.querySelector('#btn-reiniciar')
 
 const arregloPreguntas = [preguntaOne, preguntaTwo, preguntaTree, preguntaFour, preguntaFive]
 let quizOne;
@@ -206,11 +208,16 @@ let quizOne;
 const estadoPregunta = document.querySelector('#estado-pregunta')
 const barraProgreso = document.querySelector('#barra-progreso')
 
+const resultadoJugador = document.querySelector('#resultado-jugador')
+const resultadoPuntaje = document.querySelector('#resultado-puntaje')
+const resultadoCorrectas = document.querySelector('#resultado-correctas')
+
 btnIniciar.addEventListener('submit', (event) => {
     event.preventDefault()
     let playerOne = new Jugador(event.target['nombre-jugador'].value)
     quizOne = new Quiz(arregloPreguntas, playerOne)
     quizOne.iniciar()
+
     pantallaUno.classList.add('d-none')
     pantallaDos.classList.remove('d-none')
 
@@ -281,3 +288,22 @@ btnSiguiente.addEventListener('click', (event) => {
 
 })
 
+btnFinalizar.addEventListener('click', (event) => {
+    pantallaDos.classList.add('d-none')
+    pantallaFinalizar.classList.remove('d-none')
+
+    let fin = quizOne.finalizarQuiz()
+    resultadoJugador.textContent = fin.nombre
+    resultadoPuntaje.textContent = fin.puntaje
+    resultadoCorrectas.textContent = fin.correctas
+
+    btnFinalizar.classList.add('d-none')
+    btnSiguiente.classList.remove('d-none')
+})
+
+btnReiniciar.addEventListener('click', (event) => {
+    quizOne.jugador.reiniciar()
+    pantallaFinalizar.classList.add('d-none')
+    pantallaUno.classList.remove('d-none')
+    inputJugador.value = ''
+})
