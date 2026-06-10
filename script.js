@@ -150,7 +150,7 @@ class Quiz {
 
     responder(respuesta) {
         //capturar la respuesta del usuario
-        let validacion = this.jugador.validarRespueta(respuesta)
+        let validacion = this.preguntaActual.validarRespueta(respuesta)
         if (validacion) {
             this.jugador.aumentarCorrectas()
             this.jugador.sumarPuntos(this.preguntaActual.puntos)
