@@ -223,66 +223,33 @@ btnIniciar.addEventListener('submit', (event) => {
     pantallaDos.classList.remove('d-none')
 
     renderizar(playerOne)
-
-    respuestaVisual.addEventListener('click', (event) => {
-        if (event.target.classList.contains('btn')) {
-            if (event.target.disabled != undefined) {
-                event.target.classList.add('active')
-                let esCorrecta = quizOne.preguntaActual.validarRespueta(event.target.textContent)
-                feedbackRespuesta.textContent = `Su respuesta es ${esCorrecta ? 'correcta' : 'incorrecta'}`
-                if (!esCorrecta) {
-                    feedbackRespuesta.classList.remove('alert-success')
-                    feedbackRespuesta.classList.add('alert-danger')
-                }
-                feedbackRespuesta.classList.remove('d-none')
-                let botonesRespuestas = respuestaVisual.childNodes
-                botonesRespuestas.forEach(btn => btn.disabled = true)
-
-                quizOne.responder(event.target.textContent)
-                btnSiguiente.classList.remove('btn-secondary')
-                btnSiguiente.classList.add('btn-primary')
-                btnSiguiente.disabled = false
-
-                if (!btnFinalizar.classList.contains('d-none')) {
-                    btnFinalizar.disabled = false
-                }
-            }
-        }
-    })
 })
 
-function renderizar(playerOne) {
-    estadoPregunta.textContent = quizOne.estadoPregunta()
-    barraProgreso.style = `width: ${quizOne.porcentaje()}%`
+respuestaVisual.addEventListener('click', (event) => {
+    if (event.target.classList.contains('btn')) {
+        if (event.target.disabled != undefined) {
+            event.target.classList.add('active')
+            let esCorrecta = quizOne.preguntaActual.validarRespueta(event.target.textContent)
+            feedbackRespuesta.textContent = `Su respuesta es ${esCorrecta ? 'correcta' : 'incorrecta'}`
+            if (!esCorrecta) {
+                feedbackRespuesta.classList.remove('alert-success')
+                feedbackRespuesta.classList.add('alert-danger')
+            }
+            feedbackRespuesta.classList.remove('d-none')
+            let botonesRespuestas = respuestaVisual.childNodes
+            botonesRespuestas.forEach(btn => btn.disabled = true)
 
-    feedbackRespuesta.classList.add('d-none')
-    feedbackRespuesta.classList.add('alert-success')
-    feedbackRespuesta.classList.remove('alert-danger')
-    btnSiguiente.disabled = true
-    btnSiguiente.classList.add('btn-secondary')
-    btnSiguiente.classList.remove('btn-primary')
+            quizOne.responder(event.target.textContent)
+            btnSiguiente.classList.remove('btn-secondary')
+            btnSiguiente.classList.add('btn-primary')
+            btnSiguiente.disabled = false
 
-    estadoJugador.textContent = `Jugador: ${playerOne.nombre}`
-    estadoPuntaje.textContent = `Puntaje: ${playerOne.puntaje}`
-    estadoCorrectas.textContent = `Correctas: ${playerOne.correctas}`
-    preguntaVisual.textContent = quizOne.preguntaActual.texto
-    respuestaVisual.innerHTML = ''
-
-    quizOne.preguntaActual.opciones.forEach(opcion => {
-        let btnRespuesta = document.createElement('button')
-        btnRespuesta.className = "btn btn-outline-primary text-start py-3"
-        btnRespuesta.textContent = opcion
-        respuestaVisual.append(btnRespuesta)
-
-    });
-
-    if (quizOne.porcentaje() == 100) {
-        btnFinalizar.classList.remove('d-none')
-        btnSiguiente.classList.add('d-none')
+            if (!btnFinalizar.classList.contains('d-none')) {
+                btnFinalizar.disabled = false
+            }
+        }
     }
-
-    botonReiniciar.disabled = true
-}
+})
 
 btnSiguiente.addEventListener('click', (event) => {
     quizOne.siguientePregunta();
@@ -317,3 +284,36 @@ inputJugador.addEventListener('input', (event) => {
         botonReiniciar.disabled = true
     }
 })
+
+function renderizar(playerOne) {
+    estadoPregunta.textContent = quizOne.estadoPregunta()
+    barraProgreso.style = `width: ${quizOne.porcentaje()}%`
+
+    feedbackRespuesta.classList.add('d-none')
+    feedbackRespuesta.classList.add('alert-success')
+    feedbackRespuesta.classList.remove('alert-danger')
+    btnSiguiente.disabled = true
+    btnSiguiente.classList.add('btn-secondary')
+    btnSiguiente.classList.remove('btn-primary')
+
+    estadoJugador.textContent = `Jugador: ${playerOne.nombre}`
+    estadoPuntaje.textContent = `Puntaje: ${playerOne.puntaje}`
+    estadoCorrectas.textContent = `Correctas: ${playerOne.correctas}`
+    preguntaVisual.textContent = quizOne.preguntaActual.texto
+    respuestaVisual.innerHTML = ''
+
+    quizOne.preguntaActual.opciones.forEach(opcion => {
+        let btnRespuesta = document.createElement('button')
+        btnRespuesta.className = "btn btn-outline-primary text-start py-3"
+        btnRespuesta.textContent = opcion
+        respuestaVisual.append(btnRespuesta)
+
+    });
+
+    if (quizOne.porcentaje() == 100) {
+        btnFinalizar.classList.remove('d-none')
+        btnSiguiente.classList.add('d-none')
+    }
+
+    botonReiniciar.disabled = true
+}
